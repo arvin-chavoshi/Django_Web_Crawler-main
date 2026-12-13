@@ -1,102 +1,111 @@
+Django Web Crawler
 
+A Django-based web crawler that extracts and analyzes webpage content, detects content changes, and processes crawling tasks asynchronously using Celery and Redis.
 
-```markdown
-# Django Web Crawler
+Features
 
-A simple web crawler built with Django that extracts links and content from web pages and saves them to a database.
+- URL Normalization: Normalizes URLs and prevents duplicate entries.
+- Robots.txt Compliance: Checks crawling permissions before accessing a website.
+- Web Scraping: Extracts and cleans webpage text using Requests and BeautifulSoup.
+- Content Analysis: Calculates word and character counts and extracts key sentences.
+- Change Detection: Uses SHA-256 hashing to detect webpage content changes.
+- Content History: Stores previous content versions when changes are detected.
+- Error Handling: Handles request failures, timeouts, and retries.
+- REST API: Supports URL search, date filtering, and pagination.
+- Background Tasks: Uses Celery and Redis to process crawling jobs asynchronously.
+- Job Tracking: Tracks crawling job status, results, and errors.
+- Frontend Integration: Uses JavaScript polling to monitor background task progress and display results.
 
-## Features
-- Automatically fetch page content using `requests`
-- Extract text and links using `BeautifulSoup`
-- Save results to database (SQLite or PostgreSQL)
-- Handle errors and timeouts during requests
+Technologies Used
 
-## Quick Installation
+- Python
+- Django
+- Django REST Framework
+- Celery
+- Redis
+- SQLite
+- Requests
+- BeautifulSoup
+- JavaScript
+- HTML / CSS
 
-```bash
-# 1. Clone the project
-git clone https://github.com/jamall-mahmoudi-dev/Django_Web_Crawler.git
-cd Django_Web_Crawler
+Project Structure
 
-# 2. Create a virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# 3. Install requirements
-pip install -r requirements.txt
-
-# 4. Set up the database (run migrations)
-python manage.py migrate
-
-# 5. Create an admin user (optional)
-python manage.py createsuperuser
-
-# 6. Run the server
-python manage.py runserver
-```
-
-## How to Use
-
-### Method 1: Command Line
-```bash
-python manage.py crawl https://example.com
-```
-
-### Method 2: Admin Panel
-1. Go to `/admin` in your browser
-2. Add a new **URL** to crawl
-3. Click **Start Crawl**
-
-## Output
-
-After crawling, the following information is saved to the database:
-- Page URL
-- Page title
-- Main text content (without HTML tags)
-- List of internal and external links
-- Crawl date and time
-
-## Project Structure
-```
 Django_Web_Crawler/
+├── core/
+│   ├── celery.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── ...
+├── word_counter/
+│   ├── migrations/
+│   ├── templates/
+│   ├── models.py
+│   ├── tasks.py
+│   ├── views.py
+│   ├── serializer.py
+│   └── ...
 ├── manage.py
 ├── requirements.txt
-├── crawler/              ← Main crawler app
-│   ├── models.py         ← Database models
-│   ├── crawler.py        ← Crawling logic
-│   └── management/       ← Command line commands
-└── config/               ← Django settings
-```
+├── README.md
+└── .gitignore
 
-## Environment Variables (Optional)
+Installation
 
-Create a `.env` file:
-```ini
-SECRET_KEY=your-secret-key-here
-DEBUG=True
-# If using PostgreSQL:
-DATABASE_URL=postgres://user:pass@localhost/dbname
-```
+1. Clone the repository:
 
-## Important Notes
-- Only **public and static** pages are crawled (JavaScript execution is NOT supported)
-- For crawling large websites, always add `time.sleep()` between requests
-- Respect the target website's `robots.txt` file
+git clone <repository-url>
+cd Django_Web_Crawler
 
-## Common Issues
+2. Create and activate a virtual environment:
 
-| Problem | Solution |
-|---------|----------|
-| SSL Error | `pip install certifi` (already in requirements) |
-| Brotli Error | `pip install brotli` (already in requirements) |
-| PostgreSQL connection | Make sure `psycopg2` is installed and database is running |
+python -m venv .venv
 
-## Contributing
-1. Fork the repository
-2. Create a new branch (`git checkout -b feature/new-feature`)
-3. Commit your changes
-4. Submit a pull request
+Windows PowerShell:
 
-## License
-[Add your license name here, e.g., MIT]
-```
+.venv\Scripts\Activate.ps1
+
+3. Install dependencies:
+
+pip install -r requirements.txt
+
+Environment Configuration
+
+Create a ".env" file in the project root and configure your Redis connection:
+
+REDIS_HOST=your-redis-host
+REDIS_PASSWORD=your-redis-password
+
+Do not commit your ".env" file or expose your Redis credentials.
+
+Database Setup
+
+Apply database migrations:
+
+python manage.py migrate
+
+Running the Application
+
+Start the Django development server:
+
+python manage.py runserver
+
+Start the Celery worker in a separate terminal:
+
+celery -A core worker -l info --pool=solo --without-mingle --without-gossip --without-heartbeat
+
+Make sure Redis is running and accessible before starting the Celery worker.
+
+Database
+
+The project uses SQLite as its default database.
+
+Notes
+
+- Redis is used as the Celery message broker.
+- Crawling tasks run in the background, allowing the application to remain responsive.
+- The ".env" file contains local configuration and must remain private.
+
+License
+
+This project is available for educational and development purposes.
