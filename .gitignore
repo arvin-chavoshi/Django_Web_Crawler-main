@@ -1,0 +1,7 @@
+venv
+.env
+.vscode
+*.env
+*.key
+*.pem
+*.log
